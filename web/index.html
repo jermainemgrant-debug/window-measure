@@ -1,0 +1,141 @@
+<!--
+  window-measure — Phase 1 mobile-web capture flow.
+
+  DIRECTION CONTRACT (see DESIGN.md for the full record):
+  THESIS: a measuring instrument doing a precise, one-time, financially
+  consequential task — blueprint/spec-sheet register, not a generic
+  consumer-app onboarding flow.
+  OWN-WORLD: ink-blue instrument frame + paper-toned working surfaces +
+  one amber accent (trade safety-color convention) + tabular-mono numerals
+  for every measurement.
+  FORM: Restrained color strategy, directly committed (no concept-seed roll
+  — no live decision-page/interview mechanism available in this build
+  session; see DESIGN.md's process note).
+
+  Plain responsive web, no build step, no framework — reachable via a link
+  shared in WhatsApp (discovery brief D5), works on the customer's own
+  Android/Samsung phone (D2).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measure your window opening</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="step-strip" id="stepStrip" aria-label="Progress">
+  <div class="step-strip__inner" id="stepStripInner"></div>
+</header>
+
+<main id="app">
+
+  <!-- STEP 1: instructions -->
+  <section class="screen screen--has-anchor" data-screen="instructions">
+    <div class="paper-surface">
+      <h1>Measure your window opening from a photo</h1>
+      <p class="lede">This takes about 3 minutes. You'll need the printed marker card below, your phone's camera, and the window opening you want measured.</p>
+
+      <ol class="steps-preview">
+        <li><strong>Print</strong> the reference marker card (this is what lets the app figure out real-world sizes from your photo).</li>
+        <li><strong>Place</strong> the card roughly in the middle of the opening you're measuring.</li>
+        <li><strong>Photograph</strong> the whole opening with the card visible, straight-on if you can.</li>
+        <li><strong>Tap</strong> the corners of the opening on your photo.</li>
+      </ol>
+
+      <a class="btn btn--outline" href="assets/marker-card.html" target="_blank" rel="noopener">
+        Print the marker card
+      </a>
+      <p class="hint">Opens a printable page. Print at 100% / actual size. The page explains why this matters and has a ruler to double-check.</p>
+    </div>
+
+    <button class="btn btn--primary btn--anchored" data-next="opening-type">I've printed my marker card</button>
+  </section>
+
+  <!-- STEP 2: opening type -->
+  <section class="screen" data-screen="opening-type" hidden>
+    <div class="paper-surface">
+      <h2>What kind of opening is this?</h2>
+      <p class="lede">Pick the shape that matches your window.</p>
+
+      <div class="choice-grid">
+        <button class="choice-card" data-opening-type="rectangle">
+          <svg viewBox="0 0 64 64" class="choice-card__icon" aria-hidden="true"><rect x="10" y="8" width="44" height="48" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+          <span>Rectangular</span>
+        </button>
+        <button class="choice-card" data-opening-type="arch">
+          <svg viewBox="0 0 64 64" class="choice-card__icon" aria-hidden="true"><path d="M10 56 V28 A22 22 0 0 1 54 28 V56" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+          <span>Arched top</span>
+        </button>
+      </div>
+    </div>
+    <button class="btn btn--ghost" data-next="instructions">Back</button>
+  </section>
+
+  <!-- STEP 3: capture photo -->
+  <section class="screen" data-screen="capture" hidden>
+    <div class="paper-surface">
+      <h2>Photograph the opening</h2>
+      <p class="lede" id="captureHint">Make sure the whole opening AND the marker card are visible in the frame. Hold your phone as level and straight-on as you can.</p>
+
+      <div class="capture-well" id="captureWell">
+        <label class="capture-trigger" for="photoInput">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 16h6l3-5h14l3 5h6v22H8z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="27" r="7" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+          <span>Take or choose a photo</span>
+        </label>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+      </div>
+    </div>
+    <button class="btn btn--ghost" data-next="opening-type">Back</button>
+  </section>
+
+  <!-- STEP 4: tap points -->
+  <section class="screen screen--wide" data-screen="tap-points" hidden>
+    <div class="tap-instruction" id="tapInstruction" aria-live="polite"></div>
+    <div class="tap-stage">
+      <canvas id="tapCanvas"></canvas>
+    </div>
+    <div class="tap-controls">
+      <button class="btn btn--ghost" id="undoPointBtn">Undo last point</button>
+      <button class="btn btn--ghost" id="retakePhotoBtn">Retake photo</button>
+      <button class="btn btn--outline" id="addExtraArchPointBtn" hidden>Add another curve point</button>
+      <button class="btn btn--primary" id="confirmPointsBtn" hidden>Continue</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: details + submit -->
+  <section class="screen screen--has-anchor" data-screen="details" hidden>
+    <div class="paper-surface">
+      <h2>Almost done</h2>
+      <p class="lede">Add a name or phone number so the fabricator knows whose job this is (optional, but helpful).</p>
+      <label class="field-label" for="customerReference">Your name or phone number</label>
+      <input class="text-field" type="text" id="customerReference" maxlength="200" placeholder="e.g. Andrea Campbell, 876-555-0199">
+    </div>
+    <button class="btn btn--primary btn--anchored" id="submitBtn">Get my measurements</button>
+    <button class="btn btn--ghost" id="backToPointsBtn">Back to retake photo or points</button>
+  </section>
+
+  <!-- STEP 6: loading -->
+  <section class="screen" data-screen="loading" hidden>
+    <div class="paper-surface loading-surface">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Measuring your opening…</p>
+    </div>
+  </section>
+
+  <!-- STEP 7: results -->
+  <section class="screen screen--has-anchor" data-screen="results" hidden>
+    <div class="results" id="resultsContent"></div>
+    <button class="btn btn--outline btn--anchored" data-next="instructions" id="startOverBtn">Measure another window</button>
+  </section>
+
+  <!-- ERROR banner (shown inline above whatever screen is active) -->
+  <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+
+</main>
+
+<script src="capture.js"></script>
+</body>
+</html>

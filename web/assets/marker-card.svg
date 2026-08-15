@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 225" width="225mm" height="225mm">
+  <!-- window-measure reference marker card: ArUco DICT_4X4_50, ID 0.
+       Pattern must match measurement/marker_detect.py's DEFAULT_DICTIONARY /
+       DEFAULT_MARKER_ID exactly, or the backend will not recognise it.
+       150mm marker pattern + 37.5mm white quiet-zone margin on each side
+       (see measurement/marker_detect.MARGIN_FRACTION) = 225mm total card.
+       PRINT AT 100% / ACTUAL SIZE. See marker-card.html for the full
+       printable page with a built-in calibration ruler. -->
+  <rect x="0" y="0" width="225" height="225" fill="#ffffff"/>
+  <rect x="37.500" y="37.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="62.500" y="37.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="87.500" y="37.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="112.500" y="37.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="137.500" y="37.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="162.500" y="37.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="37.500" y="62.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="87.500" y="62.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="162.500" y="62.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="37.500" y="87.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="62.500" y="87.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="112.500" y="87.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="162.500" y="87.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="37.500" y="112.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="62.500" y="112.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="87.500" y="112.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="162.500" y="112.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="37.500" y="137.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="62.500" y="137.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="87.500" y="137.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="137.500" y="137.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="162.500" y="137.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="37.500" y="162.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="62.500" y="162.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="87.500" y="162.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="112.500" y="162.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="137.500" y="162.500" width="25.000" height="25.000" fill="#000"/>
+  <rect x="162.500" y="162.500" width="25.000" height="25.000" fill="#000"/>
+</svg>

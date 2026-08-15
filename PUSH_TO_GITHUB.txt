@@ -1,0 +1,108 @@
+==========================================
+PUSH window-measure TO GITHUB
+==========================================
+
+✅ SECURITY CHECK PASSED - NO SECRETS/KEYS IN CODE
+
+All sensitive data (Supabase URL, keys) is loaded from environment variables using os.getenv().
+No .env files, no hardcoded secrets. Safe to push to public GitHub!
+
+==========================================
+
+YOUR NEXT STEPS:
+
+1. CREATE GITHUB REPOSITORY
+
+   Go to: https://github.com/new
+
+   Fill in:
+   - Repository name: window-measure
+   - Description: AI-powered window measurement app
+   - Visibility: ✅ PUBLIC (required for Render.com free tier)
+   - DO NOT initialize with README (we already have files)
+
+   Click "Create repository"
+
+2. PUSH TO GITHUB
+
+   GitHub will show you commands. Run these in PowerShell:
+
+   cd C:\Users\Xham\Documents\window-measure-github
+
+   git remote add origin https://github.com/YOUR_USERNAME/window-measure.git
+   git branch -M main
+   git push -u origin main
+
+   REPLACE "YOUR_USERNAME" with your actual GitHub username!
+
+   Example:
+   git remote add origin https://github.com/xham/window-measure.git
+   git branch -M main
+   git push -u origin main
+
+3. VERIFY ON GITHUB
+
+   Go to: https://github.com/YOUR_USERNAME/window-measure
+
+   You should see:
+   - backend/ folder
+   - web/ folder
+   - README.md
+   - All deployment guides
+
+==========================================
+
+FILES READY TO PUSH (26 total):
+
+✅ .gitignore (protects secrets)
+✅ backend/api/ (FastAPI routes)
+✅ backend/measurement/ (CV pipeline)
+✅ backend/tests/ (test suite)
+✅ backend/requirements.txt
+✅ web/ (frontend)
+✅ README.md
+✅ DEPLOYMENT_GUIDE.md
+✅ RENDER_DEPLOYMENT.md
+✅ RENDER_STEP_BY_STEP.md
+
+❌ NO .env files
+❌ NO .venv folder (excluded by .gitignore)
+❌ NO secrets/keys
+❌ NO Supabase credentials
+
+==========================================
+
+AFTER PUSHING TO GITHUB:
+
+1. Go to https://render.com
+2. Click "New +" → "Web Service"
+3. Connect your GitHub account
+4. Select "window-measure" repository
+5. Fill in deployment settings (see RENDER_STEP_BY_STEP.md)
+6. Click "Create Web Service"
+
+Your app will be live at:
+https://window-measure.onrender.com
+
+==========================================
+
+NEED HELP?
+
+If GitHub push fails:
+- Make sure you created the repo first (step 1)
+- Check your GitHub username is correct
+- Try HTTPS instead of SSH
+
+If Render.com can't find your repo:
+- Make sure it's PUBLIC (not private)
+- Refresh the repository list
+- Try disconnecting/reconnecting GitHub
+
+==========================================
+
+YOU'RE READY TO PUSH!
+
+All files are committed locally.
+Just create the GitHub repo and run the push commands.
+
+==========================================

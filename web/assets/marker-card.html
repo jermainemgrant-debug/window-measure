@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print your reference marker card, window-measure</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 24px;
+    background: #f3f2ef;
+    color: #1a1a1a;
+  }
+  .screen-only {
+    max-width: 640px;
+    margin: 0 auto 24px;
+  }
+  .warning {
+    background: #fff4d6;
+    border: 2px solid #b8860b;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .warning strong { display: block; margin-bottom: 6px; font-size: 16px; }
+  .print-btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 12px 20px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .card-page {
+    background: #fff;
+    width: 225mm;
+    margin: 24px auto;
+    padding: 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .marker-wrap svg { display: block; width: 225mm; height: 225mm; }
+  .ruler {
+    width: 225mm;
+    padding: 6mm 0 10mm;
+    text-align: center;
+  }
+  .ruler-line-wrap { position: relative; height: 14mm; width: 150mm; margin: 0 auto; }
+  .ruler-line {
+    position: absolute; top: 6mm; left: 0; width: 150mm; height: 0;
+    border-top: 1.2mm solid #000;
+  }
+  .ruler-tick { position: absolute; top: 2mm; width: 0; height: 10mm; border-left: 1mm solid #000; }
+  .ruler-tick.left { left: 0; }
+  .ruler-tick.right { left: 150mm; }
+  .ruler-caption { font-size: 3.5mm; margin-top: 2mm; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .screen-only { display: none; }
+    .card-page { box-shadow: none; margin: 0; }
+    @page { size: auto; margin: 8mm; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="screen-only">
+    <div class="warning">
+      <strong>Print this at 100% (actual size). Do not "fit to page."</strong>
+      This card is the ruler the app uses to figure out real-world measurements from your photo.
+      If your printer scales it even slightly, every measurement from every photo using this card will be off
+      by the same amount. In your print dialog, look for "Scale," "Size," or "Fit to page" and set it to
+      <strong>100% / Actual size</strong>, not "Fit," "Shrink to fit," or a percentage other than 100.
+      <br><br>
+      After printing, measure the line at the bottom of the printed page with a ruler or tape measure.
+      It should be <strong>exactly 150mm (15.0cm)</strong>. If it isn't, your printer rescaled the page.
+      Check the setting above and print again.
+    </div>
+    <button class="print-btn" onclick="window.print()">Print marker card</button>
+  </div>
+
+  <div class="card-page">
+    <div class="marker-wrap">
+      <img src="marker-card.svg" alt="window-measure reference marker, ArUco DICT_4X4_50, ID 0" />
+    </div>
+    <div class="ruler">
+      <div class="ruler-line-wrap">
+        <div class="ruler-line"></div>
+        <div class="ruler-tick left"></div>
+        <div class="ruler-tick right"></div>
+      </div>
+      <div class="ruler-caption">This line should measure exactly 150mm after printing. Check with a ruler before using this card.</div>
+    </div>
+  </div>
+
+</body>
+</html>
