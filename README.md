@@ -70,9 +70,13 @@ Then set `window.WINDOW_MEASURE_API_BASE` in the browser console (or edit
 `capture.js`'s `API_BASE` constant) if the backend isn't on
 `http://localhost:8000`.
 
-Docker: `docker build -t window-measure-backend backend/` then
-`docker run -p 8000:8000 --env-file backend/.env window-measure-backend`.
-Actually built and run during this build (not assumed): `docker build`
+Docker (backend-only API): `docker build -t window-measure-backend backend/`
+then `docker run -p 8000:8000 --env-file backend/.env window-measure-backend`.
+
+Docker (full app, for Coolify): the root `Dockerfile` + `docker-compose.yml`
+build `backend/` AND serve `web/` from the same container on port 8000 —
+`docker compose up` from this directory is a complete deployment (still needs
+Supabase env vars; see `.env.example`). Actually built and run during this build (not assumed): `docker build`
 succeeded, the container's `/health` responded, `cv2.aruco` imported and
 worked inside the container (confirms `opencv-python-headless` is a valid
 swap for the `opencv-python` used in local dev), and a real synthetic photo
@@ -136,6 +140,11 @@ failure point being "Supabase not configured," not a CV error), and once
 confirming the "no marker detected" 422 error displays correctly and the
 customer can navigate back to retake the photo without reloading the page.
 Zero JS console/page errors in either run.
+
+Job access is scoped: a successful measurement response returns a one-time
+access token. Clients must send it as `X-Job-Access-Token` when retrieving a
+job with `GET /api/jobs/{job_id}`. Existing rows created before this migration
+do not have a token and cannot be retrieved through the protected endpoint.
 
 ## A real, tested finding that changed the build
 
@@ -282,5 +291,10 @@ assertion):
 - Client-side XSS: all backend-sourced strings rendered into the results
   screen go through `escapeHtml()` or `textContent`, verified by reading
   every `innerHTML` call site in `capture.js`.
-- `CORS_ALLOWED_ORIGINS` defaults to `*` if unset — tighten before sharing a
-  real link (also called out in `.env.example` and `api/main.py`).
+- `CORS_ALLOWED_ORIGINS` has no permissive default. Set it to the exact
+  customer-facing origin before deployment (also called out in `.env.example`
+  and `api/main.py`).
+
+Rate limiting uses Upstash Redis when both `UPSTASH_REDIS_REST_URL` and
+`UPSTASH_REDIS_REST_TOKEN` are configured. Without them, local development
+uses an in-process limiter and should not be scaled horizontally.

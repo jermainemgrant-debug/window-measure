@@ -34,14 +34,15 @@ from fastapi.testclient import TestClient
 
 from api.main import app
 from api import supabase_client
+from api import rate_limit
 from measurement import marker_detect
 from tests.generate_synthetic import make_scene, add_rectangle_opening
 
 client = TestClient(app)
 
 
-def _has_real_supabase_creds() -> bool:
-    return bool(os.getenv("SUPABASE_URL")) and bool(os.getenv("SUPABASE_SERVICE_KEY"))
+def _run_live_supabase_tests() -> bool:
+    return os.getenv("RUN_LIVE_SUPABASE_TESTS") == "1"
 
 
 def _centered_rectangle_photo():
@@ -66,6 +67,54 @@ def test_health():
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok"}
+
+
+def test_job_read_requires_scoped_access_token():
+    r = client.get("/api/jobs/00000000-0000-0000-0000-000000000000")
+    assert r.status_code == 401
+
+
+def test_measure_rejects_non_finite_points():
+    r = client.post(
+        "/api/measure",
+        files={"photo": ("test.jpg", b"not an image", "image/jpeg")},
+        data={
+            "points": json.dumps(
+                {
+                    "opening_type": "rectangle",
+                    "corners": [
+                        {"x": 1, "y": 1},
+                        {"x": 2, "y": 1},
+                        {"x": float("nan"), "y": 2},
+                        {"x": 1, "y": 2},
+                    ],
+                }
+            )
+        },
+    )
+    assert r.status_code == 422
+
+
+def test_measure_rate_limits_requests(monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_MAX_REQUESTS", "1")
+    monkeypatch.setenv("RATE_LIMIT_WINDOW_SECONDS", "60")
+    rate_limit._local_windows.clear()
+    payload = json.dumps({"opening_type": "rectangle", "corners": [{"x": 1, "y": 1}] * 4})
+
+    first = client.post(
+        "/api/measure",
+        files={"photo": ("test.txt", b"not an image", "text/plain")},
+        data={"points": payload},
+    )
+    second = client.post(
+        "/api/measure",
+        files={"photo": ("test.txt", b"not an image", "text/plain")},
+        data={"points": payload},
+    )
+
+    assert first.status_code == 415
+    assert second.status_code == 429
+    rate_limit._local_windows.clear()
 
 
 def test_measure_rectangle_runs_pipeline_and_fails_cleanly_without_supabase(monkeypatch):
@@ -93,12 +142,15 @@ def test_measure_rectangle_runs_pipeline_and_fails_cleanly_without_supabase(monk
     # step, with a clear 500 "storage not configured" message, not a 422/400
     # that would indicate the CV pipeline itself broke.
     assert r.status_code == 500
-    assert "storage not configured" in r.json()["detail"]
+    assert r.json()["detail"] == "measurement storage is temporarily unavailable"
 
     supabase_client.get_client.cache_clear()  # don't leak the unconfigured state into later tests either
 
 
-@pytest.mark.skipif(not _has_real_supabase_creds(), reason="no live SUPABASE_URL/SUPABASE_SERVICE_KEY in this environment")
+@pytest.mark.skipif(
+    not _run_live_supabase_tests(),
+    reason="set RUN_LIVE_SUPABASE_TESTS=1 to opt into live Supabase tests",
+)
 def test_live_supabase_round_trip():
     """
     Real endpoint -> real Supabase Storage + Postgres, with real credentials.
@@ -131,7 +183,10 @@ def test_live_supabase_round_trip():
     assert body["original_photo_url"], "expected a real signed URL for the original photo"
 
     # Confirm GET /api/jobs/{id} reads the same row back for real.
-    r2 = client.get(f"/api/jobs/{job_id}")
+    r2 = client.get(
+        f"/api/jobs/{job_id}",
+        headers={"X-Job-Access-Token": body["access_token"]},
+    )
     assert r2.status_code == 200
     assert r2.json()["customer_reference"] == "pytest-live-round-trip"
 

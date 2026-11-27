@@ -448,6 +448,128 @@
     jobRef.className = "hint";
     jobRef.textContent = `Job reference: ${result.job_id}`;
     el.appendChild(jobRef);
+
+    el.appendChild(buildCalculatorPanel(result));
+  }
+
+  // ---------- results: materials calculator ----------
+
+  const CALC_MATERIALS = {
+    tiles: { label: "Tiles", unitNoun: "tile", lengthLabel: "Tile length (mm)", widthLabel: "Tile width (mm)", defaults: { length: 300, width: 300 } },
+    flooring: { label: "Flooring", unitNoun: "plank/box face", lengthLabel: "Plank length (mm)", widthLabel: "Plank width (mm)", defaults: { length: 1200, width: 150 } },
+    paint: { label: "Paint", unitNoun: "litre", lengthLabel: null, widthLabel: null, defaults: { coverage: 10, coats: 2 } },
+  };
+
+  function buildCalculatorPanel(result) {
+    const wrap = document.createElement("div");
+    wrap.className = "paper-surface calc-panel";
+
+    wrap.innerHTML = `
+      <h2>Calculate materials</h2>
+      <p class="lede">Turn this measurement into a material quantity. Estimates only. Confirm quantities and coverage rates with your supplier before ordering.</p>
+      <label class="field-label" for="calcMaterial">Material</label>
+      <select class="text-field" id="calcMaterial">
+        <option value="tiles">Wall/floor tiles</option>
+        <option value="flooring">Flooring (planks/tiles sold by size)</option>
+        <option value="paint">Paint</option>
+      </select>
+      <div class="calc-fields" id="calcPieceFields">
+        <div>
+          <label class="field-label" for="calcUnitLength" id="calcUnitLengthLabel">Tile length (mm)</label>
+          <input class="text-field" type="number" inputmode="decimal" min="1" step="any" id="calcUnitLength" value="300">
+        </div>
+        <div>
+          <label class="field-label" for="calcUnitWidth" id="calcUnitWidthLabel">Tile width (mm)</label>
+          <input class="text-field" type="number" inputmode="decimal" min="1" step="any" id="calcUnitWidth" value="300">
+        </div>
+      </div>
+      <div class="calc-fields" id="calcPaintFields" hidden>
+        <div>
+          <label class="field-label" for="calcCoverage">Coverage (m² per litre)</label>
+          <input class="text-field" type="number" inputmode="decimal" min="0.1" step="any" id="calcCoverage" value="10">
+        </div>
+        <div>
+          <label class="field-label" for="calcCoats">Coats</label>
+          <input class="text-field" type="number" inputmode="decimal" min="0.1" step="any" id="calcCoats" value="2">
+        </div>
+      </div>
+      <label class="field-label" for="calcWaste">Waste allowance (%)</label>
+      <input class="text-field" type="number" inputmode="decimal" min="0" max="100" step="any" id="calcWaste" value="10">
+      <button class="btn btn--primary" id="calcBtn" type="button">Calculate</button>
+      <div class="calc-result" id="calcResult" aria-live="polite"></div>
+    `;
+
+    const materialSelect = wrap.querySelector("#calcMaterial");
+    const pieceFields = wrap.querySelector("#calcPieceFields");
+    const paintFields = wrap.querySelector("#calcPaintFields");
+    const lengthLabel = wrap.querySelector("#calcUnitLengthLabel");
+    const widthLabel = wrap.querySelector("#calcUnitWidthLabel");
+    const lengthInput = wrap.querySelector("#calcUnitLength");
+    const widthInput = wrap.querySelector("#calcUnitWidth");
+    const resultBox = wrap.querySelector("#calcResult");
+
+    function syncMaterialFields() {
+      const m = CALC_MATERIALS[materialSelect.value];
+      const isPaint = materialSelect.value === "paint";
+      pieceFields.hidden = isPaint;
+      paintFields.hidden = !isPaint;
+      if (!isPaint) {
+        lengthLabel.textContent = m.lengthLabel;
+        widthLabel.textContent = m.widthLabel;
+        lengthInput.value = m.defaults.length;
+        widthInput.value = m.defaults.width;
+      }
+    }
+    materialSelect.addEventListener("change", syncMaterialFields);
+    syncMaterialFields();
+
+    wrap.querySelector("#calcBtn").addEventListener("click", async () => {
+      const materialType = materialSelect.value;
+      const payload = {
+        opening_type: result.opening_type,
+        dimensions_mm: result.dimensions_mm,
+        material_type: materialType,
+        waste_pct: parseFloat(wrap.querySelector("#calcWaste").value) || 0,
+      };
+      if (materialType === "paint") {
+        payload.coverage_sqm_per_litre = parseFloat(wrap.querySelector("#calcCoverage").value);
+        payload.coats = parseFloat(wrap.querySelector("#calcCoats").value);
+      } else {
+        payload.unit_length_mm = parseFloat(lengthInput.value);
+        payload.unit_width_mm = parseFloat(widthInput.value);
+      }
+
+      const btn = wrap.querySelector("#calcBtn");
+      btn.disabled = true;
+      resultBox.textContent = "";
+      try {
+        const res = await fetch(`${API_BASE}/api/calculate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(body.detail || "Could not calculate materials. Check your inputs and try again.");
+          return;
+        }
+        const qty = Number.isInteger(body.quantity) ? body.quantity : body.quantity.toFixed(1);
+        const b = body.breakdown || {};
+        const extra = materialType === "paint"
+          ? `${b.litres_exact} L needed before rounding, ${b.coats} coat(s) at ${b.coverage_sqm_per_litre} m²/L`
+          : `${b.net_pieces} needed before waste, each ${b.unit_length_mm}×${b.unit_width_mm} mm`;
+        resultBox.innerHTML = `
+          <div class="calc-result__qty">You need about <strong>${qty} ${escapeHtml(body.unit)}</strong></div>
+          <div class="calc-result__detail">${escapeHtml(extra)} · ${escapeHtml(String(body.area_sqm))} m² + ${escapeHtml(String(body.waste_pct))}% waste</div>
+        `;
+      } catch (e) {
+        showError("Could not reach the server. Check your connection and try again.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    return wrap;
   }
 
   function dimensionRows(result) {

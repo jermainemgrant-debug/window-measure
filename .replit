@@ -1,0 +1,10 @@
+run = "bash start.sh"
+language = "python3"
+entrypoint = "start.sh"
+
+[nix]
+channel = "stable-23_11"
+
+[deployment]
+run = ["sh", "-c", "bash start.sh"]
+deploymentTarget = "cloudrun"

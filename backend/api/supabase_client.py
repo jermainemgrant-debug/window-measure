@@ -15,9 +15,12 @@ access (only local file/shell tools). Before this goes live:
 from __future__ import annotations
 
 import os
+import hashlib
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
-from supabase import create_client, Client
+if TYPE_CHECKING:
+    from supabase import Client
 
 
 class SupabaseNotConfiguredError(Exception):
@@ -25,7 +28,11 @@ class SupabaseNotConfiguredError(Exception):
 
 
 @lru_cache(maxsize=1)
-def get_client() -> Client:
+def get_client() -> "Client":
+    # Imported lazily so deployments that intentionally omit the supabase
+    # package (see root requirements.txt for Vercel) can still import this
+    # module and serve requests — they only fail at the point storage is
+    # actually used, with SupabaseNotConfiguredError below.
     url = os.getenv("SUPABASE_URL")
     key = os.getenv("SUPABASE_SERVICE_KEY")
     if not url or not key:
@@ -33,6 +40,14 @@ def get_client() -> Client:
             "SUPABASE_URL and SUPABASE_SERVICE_KEY must be set (see .env.example) — "
             "the service-role key is required server-side; never ship it to web/."
         )
+
+    try:
+        from supabase import create_client
+    except ImportError as e:
+        raise SupabaseNotConfiguredError(
+            "the 'supabase' package is not installed in this deployment — "
+            "add it to the deployed requirements"
+        ) from e
     return create_client(url, key)
 
 
@@ -69,7 +84,18 @@ def insert_job(record: dict) -> dict:
     return response.data[0]
 
 
-def get_job(job_id: str) -> dict | None:
+def hash_access_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def get_job(job_id: str, access_token: str) -> dict | None:
     client = get_client()
-    response = client.table("jobs").select("*").eq("id", job_id).limit(1).execute()
+    response = (
+        client.table("jobs")
+        .select("*")
+        .eq("id", job_id)
+        .eq("access_token_hash", hash_access_token(access_token))
+        .limit(1)
+        .execute()
+    )
     return response.data[0] if response.data else None

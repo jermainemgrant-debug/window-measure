@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
@@ -11,6 +12,13 @@ class Point(BaseModel):
     x: float
     y: float
 
+    @field_validator("x", "y")
+    @classmethod
+    def _finite(cls, value):
+        if not math.isfinite(value):
+            raise ValueError("point coordinates must be finite numbers")
+        return value
+
 
 class MeasureRequest(BaseModel):
     """
@@ -19,7 +27,7 @@ class MeasureRequest(BaseModel):
     """
     opening_type: Literal["rectangle", "arch"]
     customer_reference: Optional[str] = Field(default=None, max_length=200)
-    marker_size_mm: Optional[float] = None
+    marker_size_mm: Optional[float] = Field(default=None, gt=1, le=1000)
 
     # Rectangle: exactly 4 points, tapped order TL, TR, BR, BL.
     corners: Optional[list[Point]] = None
@@ -30,7 +38,7 @@ class MeasureRequest(BaseModel):
     left_springline: Optional[Point] = None
     right_springline: Optional[Point] = None
     apex: Optional[Point] = None
-    extra_arch_points: Optional[list[Point]] = None
+    extra_arch_points: Optional[list[Point]] = Field(default=None, max_length=3)
 
     @field_validator("corners")
     @classmethod
@@ -59,3 +67,37 @@ class MeasureResponse(BaseModel):
     annotated_image_url: Optional[str]
     original_photo_url: Optional[str]
     marker_size_mm: float
+    access_token: Optional[str] = None
+
+
+class CalculateRequest(BaseModel):
+    """
+    Area source is either a direct `area_sqm`, or `opening_type` +
+    `dimensions_mm` echoing a previous MeasureResponse so the server derives
+    the area itself (handles arch openings, which the client can't easily
+    area-calculate).
+    """
+    area_sqm: Optional[float] = Field(default=None, gt=0)
+    opening_type: Optional[Literal["rectangle", "arch"]] = None
+    dimensions_mm: Optional[dict] = None
+
+    material_type: Literal["tiles", "paint", "flooring"]
+
+    # Piece materials (tiles, flooring): unit face dimensions in mm.
+    unit_length_mm: Optional[float] = Field(default=None, gt=0)
+    unit_width_mm: Optional[float] = Field(default=None, gt=0)
+
+    # Paint: coverage and coat count.
+    coverage_sqm_per_litre: Optional[float] = Field(default=None, gt=0)
+    coats: Optional[float] = Field(default=None, gt=0)
+
+    waste_pct: Optional[float] = Field(default=None, ge=0, le=100)
+
+
+class CalculateResponse(BaseModel):
+    material_type: Literal["tiles", "paint", "flooring"]
+    area_sqm: float
+    waste_pct: float
+    quantity: float
+    unit: str
+    breakdown: dict

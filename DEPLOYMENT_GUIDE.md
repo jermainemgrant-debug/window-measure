@@ -93,11 +93,15 @@ For production deployment, set these in Vercel dashboard:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `CORS_ALLOWED_ORIGINS` | Yes | Comma-separated list of allowed origins (or `*` for demo) |
+| `CORS_ALLOWED_ORIGINS` | Yes | Comma-separated list of exact production origins |
 | `SUPABASE_URL` | No | Supabase project URL (for storage) |
 | `SUPABASE_SERVICE_KEY` | No | Supabase service role key |
 | `MARKER_SIZE_MM` | No | Default marker size in mm (default: 100) |
 | `MAX_UPLOAD_SIZE_MB` | No | Max photo upload size (default: 15) |
+| `RATE_LIMIT_MAX_REQUESTS` | No | Measurement requests per client per window (default: 30) |
+| `RATE_LIMIT_WINDOW_SECONDS` | No | Rate-limit window in seconds (default: 60) |
+| `UPSTASH_REDIS_REST_URL` | No | Upstash Redis REST URL for shared rate limiting |
+| `UPSTASH_REDIS_REST_TOKEN` | No | Upstash Redis REST token, deployment secret only |
 
 ---
 

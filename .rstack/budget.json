@@ -1,0 +1,26 @@
+{
+  "currency": "USD",
+  "run_budget_usd": 10,
+  "daily_budget_usd": 50,
+  "monthly_budget_usd": 500,
+  "warn_at_percent": 70,
+  "block_at_percent": 100,
+  "require_approval_above_usd": 25,
+  "model_policy": {
+    "default": "balanced",
+    "requirements": "balanced",
+    "architecture": "strong",
+    "builder": "balanced",
+    "validator": "balanced",
+    "retry_escalation": "strong"
+  },
+  "stage_budgets": {
+    "02-requirements": 1,
+    "06-architecture": 2,
+    "07-code": 4,
+    "08-testing": 2,
+    "12-security-threat-model": 1,
+    "13-compliance-checker": 1,
+    "14-cost-estimation": 1
+  }
+}

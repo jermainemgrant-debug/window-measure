@@ -13,9 +13,11 @@ create table if not exists jobs (
     id uuid primary key default gen_random_uuid(),
     created_at timestamptz not null default now(),
 
-    -- Who/what this job is for. Free text for Phase 1 — no customer/auth
-    -- system yet (see discovery brief D1: customer self-serve, no login).
+    -- Who/what this job is for. Free text for Phase 1 customer self-serve.
     customer_reference text,
+    -- SHA-256 hash of the one-time access token returned by POST /api/measure.
+    access_token_hash text,
+    access_token_hash text,
 
     opening_type text not null check (opening_type in ('rectangle', 'arch')),
 
@@ -59,8 +61,8 @@ create table if not exists jobs (
 create index if not exists jobs_created_at_idx on jobs (created_at desc);
 create index if not exists jobs_flagged_idx on jobs (flagged_for_verification) where flagged_for_verification;
 
--- Row Level Security: Phase 1 has no customer auth, so writes/reads go
--- through the API using the service-role key (bypasses RLS by design).
+-- Row Level Security: customer access is scoped by the API access token, and
+-- writes/reads go through the server-side service-role client.
 -- Enabling RLS with no permissive policies still blocks the anon/public key
 -- from touching this table directly, which is the safe default until an
 -- auth model exists.

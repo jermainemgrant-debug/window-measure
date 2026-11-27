@@ -1,0 +1,69 @@
+{
+  "profile": "business-flex",
+  "name": "Business Flex Delivery",
+  "description": "Client-facing governed SDLC for business teams: requirements, budget, routing, evidence, dashboard visibility.",
+  "enabled_domains": [
+    "product",
+    "docs",
+    "backend",
+    "frontend",
+    "qa",
+    "security",
+    "devops",
+    "sdlc"
+  ],
+  "enabled_agents": [
+    "business-analyst",
+    "product-manager",
+    "project-manager",
+    "backend-architect",
+    "frontend-developer",
+    "test-automator",
+    "security-auditor",
+    "compliance-auditor",
+    "deployment-engineer",
+    "technical-writer"
+  ],
+  "enabled_plugins": [
+    "business-analytics",
+    "backend-development",
+    "frontend-mobile-development",
+    "unit-testing",
+    "security-scanning",
+    "cicd-automation",
+    "documentation-generation"
+  ],
+  "workflow": "production-business-sdlc",
+  "dashboard_pages": [
+    "command",
+    "business-flex",
+    "workflow",
+    "studio",
+    "run-report",
+    "agent-work",
+    "live-feed",
+    "approvals",
+    "team-layers"
+  ],
+  "business_stage_order": [
+    "02-requirements",
+    "00-environment",
+    "06-architecture",
+    "03-documentation",
+    "04-planning",
+    "05-jira",
+    "07-code",
+    "08-testing",
+    "09-deployment",
+    "10-summary",
+    "11-feedback-loop",
+    "12-security-threat-model",
+    "13-compliance-checker",
+    "14-cost-estimation"
+  ],
+  "enabled_packs": [
+    "dor-basic",
+    "cross-harness-review",
+    "drift-detection"
+  ]
+}

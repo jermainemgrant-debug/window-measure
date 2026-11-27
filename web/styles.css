@@ -416,6 +416,30 @@ h2 {
    its .hint (job reference) needs the ink-safe muted color, not --muted. */
 .results .hint { color: var(--muted-on-ink); }
 
+/* ---------- materials calculator (results screen) ---------- */
+
+.calc-panel .btn--primary { width: 100%; }
+.calc-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.calc-result { margin-top: 14px; }
+.calc-result__qty {
+  font-size: 18px;
+  font-weight: 700;
+}
+.calc-result__qty strong {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.calc-result__detail {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
 /* ---------- error banner ---------- */
 
 .error-banner {

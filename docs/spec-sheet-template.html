@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>window-measure spec sheet</title>
+<style>
+  /* Same token family as web/styles.css (DESIGN.md) for visual consistency
+     with the rest of the product, kept intentionally simple since this is a
+     print/handoff document, not an interactive surface. */
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #12213a;
+    max-width: 720px;
+    margin: 32px auto;
+    padding: 0 24px;
+  }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .meta { color: #5b6b85; font-size: 14px; margin-bottom: 24px; }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .badge--high { background: #e8971c; color: #3a2200; }
+  .badge--medium { background: #fff3d6; color: #8a5a00; }
+  .badge--low { background: #fbdedc; color: #8a2a23; }
+  .flag {
+    background: #fbdedc;
+    color: #8a2a23;
+    border: 1px solid #8a2a23;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+  }
+  td {
+    padding: 10px 0;
+    border-bottom: 1px solid #c9c3b2;
+    font-size: 14px;
+  }
+  td:first-child { color: #5b6b85; width: 45%; }
+  td:last-child {
+    font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+    font-weight: 600;
+    text-align: right;
+  }
+  .annotated { width: 100%; border-radius: 8px; margin-top: 16px; border: 1px solid #c9c3b2; }
+  .footer { margin-top: 24px; font-size: 12px; color: #5b6b85; }
+  @media print { body { margin: 0; padding: 16px; } }
+</style>
+</head>
+<body>
+
+  <h1>Window measurement spec sheet</h1>
+  <div class="meta">
+    Job reference: {{job_id}} &middot; {{created_at}}<br>
+    Customer: {{customer_reference}}<br>
+    Opening type: {{opening_type}} &middot; Capture path: {{capture_path}}
+  </div>
+
+  <span class="badge badge--{{confidence_band}}">Confidence: {{confidence_band}} ({{confidence_score}}/100)</span>
+
+  <!-- Rendered only when flagged_for_verification is true. Reasons come
+       directly from flag_reasons — never a generic disclaimer. -->
+  <div class="flag">
+    <strong>Flagged for on-site verification.</strong> {{flag_reasons_list}}
+  </div>
+
+  <!-- Rectangle fields -->
+  <table>
+    <tr><td>Width</td><td>{{width_mm}} mm</td></tr>
+    <tr><td>Height</td><td>{{height_mm}} mm</td></tr>
+  </table>
+
+  <!-- OR arch fields (use whichever block matches opening_type) -->
+  <table>
+    <tr><td>Radius (circle fit / direct)</td><td>{{radius_circle_mm}} / {{radius_direct_mm}} mm</td></tr>
+    <tr><td>Springline width (circle fit / direct)</td><td>{{springline_circle_mm}} / {{springline_direct_mm}} mm</td></tr>
+    <tr><td>Rise (circle fit / direct)</td><td>{{rise_circle_mm}} / {{rise_direct_mm}} mm</td></tr>
+    <tr><td>Jamb height</td><td>{{jamb_height_mm}} mm</td></tr>
+    <tr><td>Cross-check discrepancy</td><td>{{max_cross_check_discrepancy_mm}} mm</td></tr>
+  </table>
+
+  <img class="annotated" src="{{annotated_image_url}}" alt="Annotated photo with measured boundary and dimensions">
+
+  <div class="footer">
+    Original photo retained in storage: {{original_photo_path}} &middot; Marker size used: {{marker_size_mm}}mm
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Vercel serverless function requirements (api/index.py via Mangum).
+# NOTE: the supabase package is intentionally omitted to keep the function
+# small — api.supabase_client imports it lazily, so the app boots and the CV
+# pipeline runs, but POST /api/measure returns 500 "storage unavailable"
+# until supabase==2.31.0 is added here (or jobs are stored another way).
+# For a persistence-capable Vercel deploy, add: supabase==2.31.0
+# Self-hosted/Docker deploys use backend/requirements.txt instead, which
+# includes supabase.
+
+fastapi==0.115.0
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+python-dotenv==1.0.1
+python-multipart==0.0.9
+pydantic==2.13.4
+mangum==0.17.0
+
